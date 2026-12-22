@@ -35,7 +35,10 @@ fetch(`https://api.github.com/repos/${REPO}/git/trees/main?recursive=1`)
     // Sort within a group: non-numbered files (syllabus) first, then by lecture number.
     const num = s => { const m = s.match(/^(\d+)/); return m ? +m[1] : -1; };
     let html = '';
-    for (const g of Object.keys(groups).sort()) {
+    // Course order; folders not listed here follow alphabetically.
+    const order = ['CorpLaw', 'CorpLnE', 'CompiLnE', 'CorpFin'];
+    const rank = g => order.includes(g) ? order.indexOf(g) : order.length;
+    for (const g of Object.keys(groups).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))) {
       if (g) html += `<h2>${g}</h2>`;
       html += '<ul>' + groups[g]
         .sort((a, b) => {
